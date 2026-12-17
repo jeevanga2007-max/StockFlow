@@ -14,6 +14,7 @@ export function AuthProvider({ children }) {
   async function login(email, password) {
     const res = await api.post('/auth/login', { email, password });
     const { token: newToken, user: newUser } = res.data;
+
     localStorage.setItem('stockflow_token', newToken);
     localStorage.setItem('stockflow_user', JSON.stringify(newUser));
     setToken(newToken);
@@ -29,7 +30,13 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, token, isAuthenticated: Boolean(token && user), login, logout }}>
+    <AuthContext.Provider value={{
+      user,
+      token,
+      isAuthenticated: Boolean(token && user),
+      login,
+      logout
+    }}>
       {children}
     </AuthContext.Provider>
   );

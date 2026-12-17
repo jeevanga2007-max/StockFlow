@@ -1,30 +1,63 @@
-const COLORS = {
-  PENDING: 'bg-amber-100 text-amber-800',
-  DRAFT: 'bg-slate-100 text-slate-700',
-  APPROVED: 'bg-blue-100 text-blue-800',
-  CONFIRMED: 'bg-indigo-100 text-indigo-800',
-  DISPATCHED: 'bg-sky-100 text-sky-800',
-  IN_TRANSIT: 'bg-purple-100 text-purple-800',
-  RECEIVED: 'bg-emerald-100 text-emerald-800',
-  DELIVERED: 'bg-emerald-100 text-emerald-800',
-  COMPLETED: 'bg-emerald-100 text-emerald-800',
-  CANCELLED: 'bg-rose-100 text-rose-800',
-  RETURNED: 'bg-orange-100 text-orange-800',
-  DELAYED: 'bg-rose-100 text-rose-800',
-  IN: 'bg-emerald-100 text-emerald-800',
-  TRANSFER_IN: 'bg-emerald-100 text-emerald-800',
-  RETURN: 'bg-emerald-100 text-emerald-800',
-  OUT: 'bg-rose-100 text-rose-800',
-  TRANSFER_OUT: 'bg-amber-100 text-amber-800',
-  DAMAGED: 'bg-rose-100 text-rose-800',
-  ADJUSTMENT: 'bg-blue-100 text-blue-800',
+const VARIANT_STYLES = {
+  success: {
+    badge: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+    dot: 'bg-emerald-500',
+  },
+  warning: {
+    badge: 'bg-amber-50 text-amber-700 border-amber-200/80',
+    dot: 'bg-amber-500',
+  },
+  danger: {
+    badge: 'bg-rose-50 text-rose-700 border-rose-200/80',
+    dot: 'bg-rose-500',
+  },
+  info: {
+    badge: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
+    dot: 'bg-indigo-500',
+  },
+  neutral: {
+    badge: 'bg-slate-100 text-slate-700 border-slate-200/80',
+    dot: 'bg-slate-400',
+  },
 };
 
-export default function StatusBadge({ value }) {
-  const style = COLORS[value] || 'bg-slate-100 text-slate-700';
+const STATUS_VARIANT_MAP = {
+  in_stock: 'success',
+  active: 'success',
+  approved: 'success',
+  delivered: 'success',
+  completed: 'success',
+  low_stock: 'warning',
+  pending: 'warning',
+  processing: 'info',
+  in_transit: 'info',
+  shipped: 'info',
+  out_of_stock: 'danger',
+  delayed: 'danger',
+  cancelled: 'danger',
+  critical: 'danger',
+  inactive: 'neutral',
+  draft: 'neutral',
+};
+
+function formatStatusLabel(status) {
+  return String(status)
+    .replace(/[_-]+/g, ' ')
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+export default function StatusBadge({ status, variant, label, className = '' }) {
+  const normalizedKey = status ? String(status).toLowerCase().replace(/[\s-]+/g, '_') : '';
+  const resolvedVariant = variant || STATUS_VARIANT_MAP[normalizedKey] || 'neutral';
+  const styles = VARIANT_STYLES[resolvedVariant] || VARIANT_STYLES.neutral;
+  const displayLabel = label || (status ? formatStatusLabel(status) : 'Unknown');
+
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${style}`}>
-      {value}
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${styles.badge} ${className}`}
+    >
+      <span className={`h-1.5 w-1.5 rounded-full ${styles.dot}`} aria-hidden="true" />
+      {displayLabel}
     </span>
   );
 }
